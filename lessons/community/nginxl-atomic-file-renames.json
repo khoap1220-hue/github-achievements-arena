@@ -1,0 +1,11 @@
+{
+  "id": "LESSON-NginxL-atomic-file-renames",
+  "author": "NginxL",
+  "title": "Write Temporary Files Before Atomic Rename",
+  "category": "Filesystem Reliability",
+  "language": "Python",
+  "problem": "Directly opening a state file with write mode can leave a truncated JSON or configuration file if the process crashes halfway through the write. Readers then observe invalid state even though the previous complete version was valid.",
+  "solution": "Write the new content to a unique temporary file in the same directory, flush and fsync it, then replace the original with os.replace. The rename is atomic on the same filesystem, so readers see either the old complete file or the new complete file.",
+  "code_example": "tmp = path.with_name(path.name + f'.tmp.{os.getpid()}')\nwith tmp.open('w', encoding='utf-8') as f:\n    json.dump(state, f)\n    f.flush()\n    os.fsync(f.fileno())\nos.replace(tmp, path)",
+  "created_at": "2026-12-07"
+}
